@@ -16,7 +16,7 @@ const $$ = (s) => document.querySelectorAll(s);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ----- Email (set once here, used everywhere) ----- */
-$("#email").textContent = EMAIL;
+if ($("#email")) $("#email").textContent = EMAIL;
 $("#mailLink").href = "mailto:" + EMAIL;
 
 /* ----- Mobile menu ----- */
