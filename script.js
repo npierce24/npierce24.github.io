@@ -385,3 +385,21 @@ document.addEventListener("keydown", (e) => {
     [0, 250, 600, 900, 1300].forEach((t) => setTimeout(() => storm.strike(), t));
   }
 });
+
+/* ----- Tab icon flickers whenever lightning strikes ----- */
+(function () {
+  const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  const flashEl = $("#flash");
+  if (!icon || reduceMotion) return;
+  const normal = icon.getAttribute("href");
+  const lit = "favicon-flash.svg";
+  let busy = false;
+  new MutationObserver(() => {
+    if (busy || !flashEl.classList.contains("on")) return;
+    busy = true;
+    // flash, off, flash, off: a quick double flicker like real lightning
+    [[0, lit], [90, normal], [170, lit], [330, normal]].forEach(([t, href], i, all) => {
+      setTimeout(() => { icon.setAttribute("href", href); if (i === all.length - 1) busy = false; }, t);
+    });
+  }).observe(flashEl, { attributes: true, attributeFilter: ["class"] });
+})();

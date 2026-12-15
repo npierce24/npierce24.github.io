@@ -1,25 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#13224a"/>
-      <stop offset="1" stop-color="#04060d"/>
-    </radialGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#38bdf8"/>
-      <stop offset="1" stop-color="#8b5cf6"/>
+    <linearGradient id="bolt" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#d946ef"/>
     </linearGradient>
-    <linearGradient id="bolt" x1="0.3" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#f0f9ff"/>
-      <stop offset="0.45" stop-color="#7dd3fc"/>
-      <stop offset="1" stop-color="#a78bfa"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2.4" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.4"/>
     </filter>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <circle cx="32" cy="32" r="24" fill="none" stroke="url(#ring)" stroke-width="2.5"
-          stroke-linecap="round" stroke-dasharray="104 47" transform="rotate(-60 32 32)" filter="url(#glow)"/>
-  <path d="M36.5 9 L19 35.5 H30.5 L26.5 55 L45.5 27.5 H34 Z" fill="url(#bolt)" filter="url(#glow)"/>
+  <!-- soft electric glow -->
+  <path d="M38 6 L12 37 H28 L23 58 L52 25 H36 Z" fill="#38bdf8" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round" opacity="0.5" filter="url(#glow)"/>
+  <!-- the bolt, with rounded corners -->
+  <path d="M38 6 L12 37 H28 L23 58 L52 25 H36 Z" fill="url(#bolt)" stroke="url(#bolt)" stroke-width="5" stroke-linejoin="round"/>
+  <!-- soft shine down the left edge -->
+  <path d="M35.5 11 L17.5 34 H20.5 L34 16 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" opacity="0.55"/>
 </svg>
