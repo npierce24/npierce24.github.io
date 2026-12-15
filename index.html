@@ -1,257 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Name — Portfolio</title>
-  <meta name="description" content="Portfolio of Your Name: developer, designer, maker." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
+  <title>Nick Pierce — Cybersecurity Portfolio</title>
+  <meta name="description" content="Nick Pierce: cybersecurity student at Penn State World Campus and IT support at Jamestown Area FCU. Projects in vulnerability management, incident tracking and web apps." />
+  <meta name="theme-color" content="#04060d" />
+
+  <!-- Tab icon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ========== THEME ========== */
-    :root {
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-      --radius: 14px;
-      --maxw: 1100px;
-      --font: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, monospace;
-    }
-    [data-theme="dark"] {
-      --bg: #0b0d12;
-      --bg-2: #12151d;
-      --card: #161a24;
-      --border: #242a38;
-      --text: #e8eaf0;
-      --muted: #9aa3b5;
-    }
-    [data-theme="light"] {
-      --bg: #f7f7fb;
-      --bg-2: #ffffff;
-      --card: #ffffff;
-      --border: #e3e5ee;
-      --text: #151821;
-      --muted: #5b6475;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      transition: background .3s, color .3s;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-    .container { width: min(var(--maxw), 92%); margin-inline: auto; }
-
-    /* ========== BACKGROUND CANVAS ========== */
-    #bg {
-      position: fixed; inset: 0; z-index: -1;
-      width: 100%; height: 100%;
-      opacity: .55;
-    }
-
-    /* ========== NAV ========== */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(12px);
-      background: color-mix(in srgb, var(--bg) 75%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px;
-    }
-    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
-    .logo span { color: var(--accent); }
-    .nav-links { display: flex; gap: 1.6rem; align-items: center; list-style: none; }
-    .nav-links a { color: var(--muted); font-size: .95rem; transition: color .2s; }
-    .nav-links a:hover, .nav-links a.active { color: var(--text); }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
-      display: grid; place-items: center; font-size: 1.05rem;
-      transition: transform .2s, border-color .2s;
-    }
-    .icon-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .menu-btn { display: none; }
-
-    /* ========== HERO ========== */
-    .hero { min-height: calc(100vh - 64px); display: grid; place-items: center; text-align: center; }
-    .hero .tag {
-      display: inline-block; font-family: var(--mono); font-size: .85rem;
-      color: var(--accent-2); border: 1px solid var(--border);
-      padding: .35rem .8rem; border-radius: 999px; margin-bottom: 1.4rem;
-      background: var(--card);
-    }
-    .hero h1 {
-      font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.05;
-      letter-spacing: -.04em; font-weight: 800;
-    }
-    .gradient {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .typed-line {
-      font-family: var(--mono); font-size: clamp(1rem, 2.4vw, 1.3rem);
-      color: var(--muted); margin-top: 1.2rem; min-height: 1.8em;
-    }
-    .cursor { display: inline-block; width: 2px; background: var(--accent); margin-left: 3px; animation: blink 1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    .cta { display: flex; gap: 1rem; justify-content: center; margin-top: 2.2rem; flex-wrap: wrap; }
-    .btn {
-      padding: .8rem 1.4rem; border-radius: 10px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card);
-      transition: transform .2s, box-shadow .2s, border-color .2s;
-    }
-    .btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .btn.primary {
-      background: var(--accent); border-color: var(--accent); color: #fff;
-      box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 40%, transparent);
-    }
-    .scroll-hint { margin-top: 3.5rem; color: var(--muted); font-size: .85rem; animation: float 2s ease-in-out infinite; }
-    @keyframes float { 50% { transform: translateY(6px); } }
-
-    /* ========== SECTIONS ========== */
-    section { padding: 6rem 0; }
-    .section-title { font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.03em; margin-bottom: .5rem; }
-    .section-sub { color: var(--muted); margin-bottom: 2.5rem; max-width: 60ch; }
-    .section-title::before { content: attr(data-num); font-family: var(--mono); color: var(--accent); font-size: 1rem; margin-right: .6rem; }
-
-    /* About */
-    .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
-    .about-grid p { color: var(--muted); margin-bottom: 1rem; }
-    .avatar {
-      aspect-ratio: 1; border-radius: var(--radius);
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-size: 5rem; font-weight: 800; color: #fff;
-      position: relative; overflow: hidden;
-    }
-    .skills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
-    .chip {
-      font-family: var(--mono); font-size: .8rem; padding: .35rem .75rem;
-      border-radius: 999px; background: var(--card); border: 1px solid var(--border);
-    }
-
-    /* Projects */
-    .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
-    .filter {
-      cursor: pointer; font: inherit; font-size: .9rem;
-      padding: .45rem 1rem; border-radius: 999px;
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      transition: all .2s;
-    }
-    .filter:hover { color: var(--text); }
-    .filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 1.5rem; display: flex; flex-direction: column; gap: .8rem;
-      transition: transform .25s, border-color .25s, opacity .3s;
-      transform-style: preserve-3d; will-change: transform;
-    }
-    .card:hover { border-color: var(--accent); }
-    .card.hidden { display: none; }
-    .card .thumb {
-      height: 150px; border-radius: 10px; margin-bottom: .4rem;
-      display: grid; place-items: center; font-size: 2.6rem;
-    }
-    .card h3 { font-size: 1.15rem; }
-    .card p { color: var(--muted); font-size: .95rem; flex: 1; }
-    .card .tags { display: flex; gap: .4rem; flex-wrap: wrap; }
-    .card .links { display: flex; gap: 1rem; font-size: .9rem; font-weight: 600; }
-    .card .links a { color: var(--accent); }
-    .card .links a:hover { text-decoration: underline; }
-
-    /* Experience timeline */
-    .timeline { border-left: 2px solid var(--border); padding-left: 1.8rem; display: grid; gap: 2.2rem; }
-    .t-item { position: relative; }
-    .t-item::before {
-      content: ""; position: absolute; left: calc(-1.8rem - 7px); top: .45rem;
-      width: 12px; height: 12px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 0 4px var(--bg);
-    }
-    .t-item .when { font-family: var(--mono); font-size: .8rem; color: var(--accent-2); }
-    .t-item h3 { font-size: 1.1rem; margin: .2rem 0; }
-    .t-item p { color: var(--muted); }
-
-    /* Contact */
-    .contact-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 3rem 2rem; text-align: center;
-    }
-    .contact-box p { color: var(--muted); max-width: 50ch; margin: .5rem auto 1.8rem; }
-    .email-row { display: inline-flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: center; }
-    .email { font-family: var(--mono); font-size: 1.05rem; }
-    .socials { display: flex; justify-content: center; gap: 1.2rem; margin-top: 2rem; }
-    .socials a { color: var(--muted); font-weight: 500; transition: color .2s; }
-    .socials a:hover { color: var(--accent); }
-
-    footer { text-align: center; padding: 2.5rem 0; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 1.5rem; left: 50%; transform: translate(-50%, 150%);
-      background: var(--text); color: var(--bg); padding: .7rem 1.2rem; border-radius: 10px;
-      font-size: .9rem; font-weight: 600; transition: transform .3s; z-index: 100;
-    }
-    .toast.show { transform: translate(-50%, 0); }
-
-    /* Scroll reveal */
-    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
-    .reveal.visible { opacity: 1; transform: none; }
-
-    /* Back to top */
-    #toTop { position: fixed; right: 1.4rem; bottom: 1.4rem; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 60; }
-    #toTop.show { opacity: 1; pointer-events: auto; }
-
-    /* ========== RESPONSIVE ========== */
-    @media (max-width: 760px) {
-      .menu-btn { display: grid; }
-      .nav-links {
-        position: absolute; top: 64px; right: 0; left: 0;
-        flex-direction: column; gap: 0; background: var(--bg-2);
-        border-bottom: 1px solid var(--border);
-        max-height: 0; overflow: hidden; transition: max-height .3s;
-      }
-      .nav-links.open { max-height: 400px; }
-      .nav-links li { width: 100%; text-align: center; }
-      .nav-links a { display: block; padding: 1rem; }
-      .about-grid { grid-template-columns: 1fr; }
-      .avatar { max-width: 220px; margin: 0 auto; }
-      section { padding: 4.5rem 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; }
-      html { scroll-behavior: auto; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <canvas id="bg" aria-hidden="true"></canvas>
+  <!-- Storm sky: light streaks + lightning (drawn by script.js) -->
+  <canvas id="storm" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
 
   <!-- ========== NAV ========== -->
   <header>
     <nav class="container">
-      <a href="#home" class="logo">yourname<span>.</span></a>
+      <a href="#home" class="logo"><img src="favicon.svg" alt="" width="30" height="30" /><span class="logo-text">nick<span>.</span></span></a>
       <ul class="nav-links" id="navLinks">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <div style="display:flex; gap:.5rem;">
-        <button class="icon-btn" id="themeToggle" aria-label="Toggle light/dark theme">☀️</button>
+      <div class="nav-actions">
+        <button class="icon-btn" id="strikeBtn" aria-label="Summon lightning" title="Summon lightning">⚡</button>
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
       </div>
     </nav>
@@ -260,94 +43,172 @@
   <main>
     <!-- ========== HERO ========== -->
     <section class="hero" id="home">
-      <div class="container">
-        <span class="tag">👋 Available for new opportunities</span>
-        <h1>Hi, I'm <span class="gradient">Your Name</span></h1>
-        <p class="typed-line"><span id="typed"></span><span class="cursor">&nbsp;</span></p>
-        <div class="cta">
-          <a href="#projects" class="btn primary">See my work</a>
-          <a href="#contact" class="btn">Get in touch</a>
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <p class="prompt"><span class="user">npierce24@github</span>:<span class="path">~</span>$ whoami</p>
+          <h1 class="name">Nick<br /><span class="electric">Pierce</span></h1>
+          <p class="typed-line">&gt; <span id="typed"></span><span class="cursor"></span></p>
+          <div class="cta">
+            <a href="#projects" class="btn primary">View my work</a>
+            <a href="#contact" class="btn">Get in touch</a>
+          </div>
         </div>
-        <p class="scroll-hint">↓ scroll</p>
+
+        <div class="portrait" id="portrait">
+          <div class="ring"></div>
+          <div class="ring ring-blur"></div>
+          <img src="me.jpg" alt="Nick Pierce" width="800" height="800" />
+          <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+        </div>
       </div>
+
+      <div class="horizon" aria-hidden="true"></div>
+      <p class="hint">click the sky ⚡</p>
     </section>
 
     <!-- ========== ABOUT ========== -->
     <section id="about">
-      <div class="container about-grid reveal">
-        <div>
-          <h2 class="section-title" data-num="01.">About me</h2>
-          <p>
-            I'm a [your role] based in [your city] who loves building things for the web.
-            Replace this paragraph with a short story: how you got into this, what you care about,
-            and what kind of work you're looking for.
-          </p>
-          <p>
-            Keep it to two or three short paragraphs. Recruiters skim, so lead with what you do
-            and what makes you different.
-          </p>
-          <div class="skills">
-            <span class="chip">JavaScript</span>
-            <span class="chip">TypeScript</span>
-            <span class="chip">React</span>
-            <span class="chip">Node.js</span>
-            <span class="chip">Python</span>
-            <span class="chip">CSS</span>
-            <span class="chip">Git</span>
-            <span class="chip">Figma</span>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">~/about</p>
+          <h2>About me</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <p>
+              I'm working toward my <strong>Bachelor's in Cybersecurity Analytics and Operations</strong> at
+              Penn State World Campus, and I already work in <strong>IT support</strong> at Jamestown Area FCU.
+            </p>
+            <p>
+              Outside of class and work, I run through technical scenarios and write them up as step-by-step
+              guides. It sharpens my skills, and it helps other people who are learning the same things.
+            </p>
+
+            <h3 class="sub-head">Education</h3>
+            <ul class="edu">
+              <li><span class="edu-what">B.S. Cybersecurity Analytics &amp; Operations</span><span class="edu-where">Penn State World Campus · in progress</span></li>
+              <li><span class="edu-what">A.A.S. Cybersecurity</span><span class="edu-where">Jamestown Community College · 2024</span></li>
+              <li><span class="edu-what">High School Diploma</span><span class="edu-where">Maple Grove Jr/Sr High School · 2021</span></li>
+            </ul>
+          </div>
+
+          <div class="side reveal">
+            <div class="skill-group">
+              <h3>Certifications</h3>
+              <a class="cert" href="https://certification.testout.com/verifycert/6-1C6-VAE2FV" target="_blank" rel="noopener">
+                <span class="cert-badge">🛡️</span><span><b>TestOut Security Pro</b><small>Verify ↗</small></span>
+              </a>
+              <a class="cert" href="https://certification.testout.com/verifycert/6-1C6-V43NB3" target="_blank" rel="noopener">
+                <span class="cert-badge">🌐</span><span><b>TestOut Network Pro</b><small>Verify ↗</small></span>
+              </a>
+            </div>
+            <div class="skill-group">
+              <h3>Security</h3>
+              <div class="chips"><span class="chip">Nessus</span><span class="chip">Vulnerability mgmt</span><span class="chip">Incident tracking</span><span class="chip">Networking</span></div>
+            </div>
+            <div class="skill-group">
+              <h3>IT &amp; Code</h3>
+              <div class="chips"><span class="chip">Microsoft 365 admin</span><span class="chip">Windows</span><span class="chip">Virtual machines</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">HTML/CSS</span></div>
+            </div>
           </div>
         </div>
-        <!-- Swap this div for <img src="me.jpg" alt="Your Name" class="avatar"> -->
-        <div class="avatar" id="avatar">YN</div>
       </div>
     </section>
 
     <!-- ========== PROJECTS ========== -->
     <section id="projects">
       <div class="container">
-        <div class="reveal">
-          <h2 class="section-title" data-num="02.">Projects</h2>
-          <p class="section-sub">A few things I've built. Click a filter to narrow them down.</p>
+        <div class="section-head reveal">
+          <p class="kicker">~/projects</p>
+          <h2>Things I've built</h2>
           <div class="filters" id="filters">
-            <button class="filter active" data-filter="all">All</button>
-            <button class="filter" data-filter="web">Web</button>
-            <button class="filter" data-filter="tool">Tools</button>
-            <button class="filter" data-filter="design">Design</button>
+            <button class="filter active" data-filter="all">all</button>
+            <button class="filter" data-filter="security">security</button>
+            <button class="filter" data-filter="python">python</button>
+            <button class="filter" data-filter="web">web</button>
           </div>
         </div>
 
+        <!-- Each card: data-category must match a filter (space-separate several). -->
         <div class="projects" id="projectGrid">
-          <!-- Copy a card to add a project. data-category must match a filter (space-separate for several). -->
+          <article class="card featured reveal" data-category="security web">
+            <div class="card-top"><div class="card-icon">🚨</div><span class="year">2026</span></div>
+            <h3>Security Incident Reporter</h3>
+            <p>A local web dashboard for recording, organizing and tracking simulated cybersecurity incidents.</p>
+            <ul class="bullets">
+              <li>Input validation plus severity and status tracking</li>
+              <li>Stores incidents as JSON and exports them to CSV</li>
+              <li>Automated tests for creation, validation and status updates</li>
+            </ul>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">JSON</span><span class="chip">CSV</span><span class="chip">testing</span></div>
+              <a href="https://github.com/npierce24/Security-Incident-Reporter" target="_blank" rel="noopener">Code ↗</a>
+            </div>
+          </article>
+
+          <article class="card featured reveal" data-category="security">
+            <div class="card-top"><div class="card-icon">🔍</div><span class="year">2022</span></div>
+            <h3>Vulnerability Management with Nessus</h3>
+            <p>Credentialed vulnerability scans against Windows 10 hosts in a sandboxed virtual lab.</p>
+            <ul class="bullets">
+              <li>Installed and configured Nessus Essentials</li>
+              <li>Ran the full cycle: discover, prioritize, assess, report, remediate, verify</li>
+              <li>Found and remediated vulnerabilities, then wrote it up as a guide</li>
+            </ul>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">Nessus</span><span class="chip">VMs</span></div>
+              <a href="https://docs.google.com/document/d/1A_zLAYBm9c0UupLw3kBb2UTDZyEal9I3H5LYngbvM7E/edit?usp=sharing" target="_blank" rel="noopener">Write-up ↗</a>
+            </div>
+          </article>
+
           <article class="card reveal" data-category="web">
-            <div class="thumb" style="background:linear-gradient(135deg,#7c5cff33,#22d3ee33)">🌐</div>
-            <h3>Project One</h3>
-            <p>One or two sentences on what it does, the problem it solves, and what you learned.</p>
-            <div class="tags"><span class="chip">React</span><span class="chip">API</span></div>
-            <div class="links"><a href="#" target="_blank" rel="noopener">Live ↗</a><a href="#" target="_blank" rel="noopener">Code ↗</a></div>
+            <div class="card-top"><div class="card-icon">✅</div><span class="year">2026</span></div>
+            <h3>Habit Tracker</h3>
+            <p>A responsive browser app for creating and managing daily habits.</p>
+            <ul class="bullets">
+              <li>Daily, weekly and monthly views with check-ins, timestamps and notes</li>
+              <li>Progress summaries and streak calculations</li>
+              <li>Saves to local storage, with JSON backup and restore</li>
+            </ul>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">JavaScript</span><span class="chip">localStorage</span></div>
+              <a href="https://github.com/npierce24/Habit-Tracker" target="_blank" rel="noopener">Code ↗</a>
+            </div>
           </article>
 
-          <article class="card reveal" data-category="tool">
-            <div class="thumb" style="background:linear-gradient(135deg,#22d3ee33,#10b98133)">🛠️</div>
-            <h3>Project Two</h3>
-            <p>A CLI or utility you built. Mention a concrete result: users, stars, time saved.</p>
-            <div class="tags"><span class="chip">Python</span><span class="chip">CLI</span></div>
-            <div class="links"><a href="#" target="_blank" rel="noopener">Code ↗</a></div>
+          <article class="card reveal" data-category="python">
+            <div class="card-top"><div class="card-icon">🚀</div><span class="year">2022</span></div>
+            <h3>Space Shooter</h3>
+            <p>An arcade-style game in Python, built through a lot of trial and error.</p>
+            <ul class="bullets">
+              <li>Collision detection and player movement</li>
+              <li>Level and lives display drawn with blit</li>
+              <li>Keeps the player from moving off screen</li>
+            </ul>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">Python</span><span class="chip">game</span></div>
+              <a href="https://github.com/npierce24/python-projects/tree/main/Space%20Shooter" target="_blank" rel="noopener">Code ↗</a>
+            </div>
           </article>
 
-          <article class="card reveal" data-category="design web">
-            <div class="thumb" style="background:linear-gradient(135deg,#f59e0b33,#ef444433)">🎨</div>
-            <h3>Project Three</h3>
-            <p>A design-heavy project. Link to a case study or a Figma file if you have one.</p>
-            <div class="tags"><span class="chip">Figma</span><span class="chip">CSS</span></div>
-            <div class="links"><a href="#" target="_blank" rel="noopener">Live ↗</a><a href="#" target="_blank" rel="noopener">Case study ↗</a></div>
+          <article class="card reveal" data-category="security web">
+            <div class="card-top"><div class="card-icon">🛡️</div></div>
+            <h3>Threat Intelligence Dashboard</h3>
+            <p>Brings threat information together in one view. See the repo for details.</p>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">security</span></div>
+              <a href="https://github.com/npierce24/Threat-Intelligence-Dashboard" target="_blank" rel="noopener">Code ↗</a>
+            </div>
           </article>
 
-          <article class="card reveal" data-category="web">
-            <div class="thumb" style="background:linear-gradient(135deg,#ec489933,#7c5cff33)">📱</div>
-            <h3>Project Four</h3>
-            <p>Another web app. Screenshots go here: replace the emoji thumb with an &lt;img&gt;.</p>
-            <div class="tags"><span class="chip">Next.js</span><span class="chip">Postgres</span></div>
-            <div class="links"><a href="#" target="_blank" rel="noopener">Live ↗</a><a href="#" target="_blank" rel="noopener">Code ↗</a></div>
+          <article class="card reveal" data-category="security web">
+            <div class="card-top"><div class="card-icon">📡</div></div>
+            <h3>Network Dashboard</h3>
+            <p>A dashboard for keeping an eye on a network. See the repo for details.</p>
+            <div class="card-foot">
+              <div class="tags"><span class="chip">networking</span></div>
+              <a href="https://github.com/npierce24/Network-Dashboard" target="_blank" rel="noopener">Code ↗</a>
+            </div>
           </article>
         </div>
       </div>
@@ -355,24 +216,37 @@
 
     <!-- ========== EXPERIENCE ========== -->
     <section id="experience">
-      <div class="container reveal">
-        <h2 class="section-title" data-num="03.">Experience</h2>
-        <p class="section-sub">Jobs, internships, freelance work, or education.</p>
-        <div class="timeline">
-          <div class="t-item">
-            <span class="when">2025 — Present</span>
-            <h3>Job Title · Company</h3>
-            <p>What you worked on and one measurable impact.</p>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">~/experience</p>
+          <h2>Experience</h2>
+        </div>
+        <div class="timeline reveal">
+          <div class="t-item current">
+            <span class="when">Sep 2026 — Present</span>
+            <h3>IT Support · Jamestown Area FCU</h3>
+            <ul class="bullets">
+              <li>Help members fix mobile banking issues on the account side</li>
+              <li>Manage Microsoft 365 for employees, including account unlocks</li>
+              <li>Submit monthly credit reports to the credit bureaus</li>
+              <li>Monitor and update the website, including header announcements</li>
+              <li>Keep printers and scanners running and talking to the desktops</li>
+            </ul>
           </div>
           <div class="t-item">
-            <span class="when">2023 — 2025</span>
-            <h3>Job Title · Company</h3>
-            <p>What you worked on and one measurable impact.</p>
+            <span class="when">Mar 2022 — Present</span>
+            <h3>Line Cook · Phil N' Cindy's Lunch</h3>
+            <p>Coordinate with the kitchen to get hot food out fast, run opening and closing, and manage inventory and reorders.</p>
           </div>
           <div class="t-item">
-            <span class="when">2019 — 2023</span>
-            <h3>Degree · University</h3>
-            <p>Relevant coursework, clubs, or awards.</p>
+            <span class="when">Mar 2023 — Jun 2023</span>
+            <h3>Meat Packager · Maplevale Farms</h3>
+            <p>Checked label accuracy, vacuum-sealed cuts by size, and shelved boxes by order number.</p>
+          </div>
+          <div class="t-item">
+            <span class="when">Jan 2022 — Aug 2023</span>
+            <h3>Shop &amp; Deliver · Instacart</h3>
+            <p>Picked, packed and delivered orders on time, with a <strong>4.89 / 5</strong> customer rating.</p>
           </div>
         </div>
       </div>
@@ -380,19 +254,20 @@
 
     <!-- ========== CONTACT ========== -->
     <section id="contact">
-      <div class="container reveal">
-        <div class="contact-box">
-          <h2 class="section-title" data-num="04.">Let's talk</h2>
-          <p>I'm open to new roles, freelance projects, and collaborations. The fastest way to reach me is email.</p>
+      <div class="container">
+        <div class="contact-box reveal">
+          <p class="kicker">~/contact</p>
+          <h2>Send a signal</h2>
+          <p class="contact-sub">Looking for cybersecurity and IT opportunities. I'd love to hear from you.</p>
           <div class="email-row">
-            <span class="email" id="email">you@example.com</span>
+            <code class="email" id="email"></code>
             <button class="btn" id="copyEmail">Copy</button>
-            <a class="btn primary" href="mailto:you@example.com">Email me</a>
+            <a class="btn primary" id="mailLink" href="#">Email me</a>
           </div>
           <div class="socials">
-            <a href="https://github.com/yourusername" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://www.linkedin.com/in/yourusername" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
+            <a href="https://github.com/npierce24" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/npierce24" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://docs.google.com/document/d/1I4ebY_2HVP4d6QR6hugoWPMrlE2cC5yUT5c1Oc-T4g8/edit?usp=sharing" target="_blank" rel="noopener">Résumé</a>
           </div>
         </div>
       </div>
@@ -400,172 +275,13 @@
   </main>
 
   <footer>
-    <p>© <span id="year"></span> Your Name · Built by hand, hosted on GitHub Pages</p>
+    <p>© <span id="year"></span> Nick Pierce · built during a thunderstorm · hosted on GitHub Pages</p>
+    <p class="egg">psst: type <kbd>storm</kbd></p>
   </footer>
 
   <button class="icon-btn" id="toTop" aria-label="Back to top">↑</button>
-  <div class="toast" id="toast">Copied!</div>
+  <div class="toast" id="toast" role="status"></div>
 
-  <script>
-    /* ===== EDIT ME: phrases for the typing effect ===== */
-    const PHRASES = [
-      "I build fast, accessible web apps.",
-      "I turn ideas into working products.",
-      "I love clean code and good design.",
-    ];
-
-    const $ = (s) => document.querySelector(s);
-    const $$ = (s) => document.querySelectorAll(s);
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /* ----- Theme toggle (remembers choice) ----- */
-    const root = document.documentElement;
-    const themeBtn = $("#themeToggle");
-    function setTheme(t) {
-      root.dataset.theme = t;
-      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
-      try { localStorage.setItem("theme", t); } catch (e) {}
-    }
-    let saved = null;
-    try { saved = localStorage.getItem("theme"); } catch (e) {}
-    setTheme(saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
-    themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-
-    /* ----- Mobile menu ----- */
-    const navLinks = $("#navLinks");
-    $("#menuBtn").addEventListener("click", () => navLinks.classList.toggle("open"));
-    $$(".nav-links a").forEach((a) => a.addEventListener("click", () => navLinks.classList.remove("open")));
-
-    /* ----- Typing effect ----- */
-    (function typeLoop() {
-      const el = $("#typed");
-      if (reduceMotion) { el.textContent = PHRASES[0]; return; }
-      let p = 0, i = 0, deleting = false;
-      function tick() {
-        const word = PHRASES[p];
-        el.textContent = word.slice(0, i);
-        if (!deleting && i < word.length) { i++; setTimeout(tick, 55); }
-        else if (!deleting) { deleting = true; setTimeout(tick, 1600); }
-        else if (i > 0) { i--; setTimeout(tick, 28); }
-        else { deleting = false; p = (p + 1) % PHRASES.length; setTimeout(tick, 300); }
-      }
-      tick();
-    })();
-
-    /* ----- Scroll reveal ----- */
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    $$(".reveal").forEach((el) => io.observe(el));
-
-    /* ----- Active nav link on scroll ----- */
-    const sections = $$("main section[id]");
-    const navIO = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          $$(".nav-links a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-        }
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach((s) => navIO.observe(s));
-
-    /* ----- Project filters ----- */
-    $("#filters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter");
-      if (!btn) return;
-      $$(".filter").forEach((b) => b.classList.toggle("active", b === btn));
-      const f = btn.dataset.filter;
-      $$("#projectGrid .card").forEach((card) => {
-        const show = f === "all" || card.dataset.category.split(" ").includes(f);
-        card.classList.toggle("hidden", !show);
-      });
-    });
-
-    /* ----- 3D tilt on project cards ----- */
-    if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-      $$(".card").forEach((card) => {
-        card.addEventListener("mousemove", (e) => {
-          const r = card.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5;
-          const y = (e.clientY - r.top) / r.height - 0.5;
-          card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
-        });
-        card.addEventListener("mouseleave", () => (card.style.transform = ""));
-      });
-    }
-
-    /* ----- Copy email ----- */
-    function toast(msg) {
-      const t = $("#toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1800);
-    }
-    $("#copyEmail").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText($("#email").textContent); toast("Email copied!"); }
-      catch { toast("Couldn't copy. Select it manually."); }
-    });
-
-    /* ----- Back to top ----- */
-    const toTop = $("#toTop");
-    window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 600), { passive: true });
-    toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
-
-    /* ----- Footer year ----- */
-    $("#year").textContent = new Date().getFullYear();
-
-    /* ----- Animated particle background ----- */
-    (function particles() {
-      const c = $("#bg"), ctx = c.getContext("2d");
-      let w, h, pts = [], mouse = { x: -9999, y: -9999 };
-      const DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-      function resize() {
-        w = c.width = innerWidth * DPR;
-        h = c.height = innerHeight * DPR;
-        const count = Math.min(90, Math.floor((innerWidth * innerHeight) / 16000));
-        pts = Array.from({ length: count }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.3 * DPR, vy: (Math.random() - 0.5) * 0.3 * DPR,
-        }));
-      }
-      addEventListener("resize", resize);
-      addEventListener("mousemove", (e) => { mouse.x = e.clientX * DPR; mouse.y = e.clientY * DPR; });
-      resize();
-
-      function color(alpha) {
-        return getComputedStyle(root).getPropertyValue("--accent").trim() + Math.round(alpha * 255).toString(16).padStart(2, "0");
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        const link = 130 * DPR;
-        for (const p of pts) {
-          if (!reduceMotion) { p.x += p.vx; p.y += p.vy; }
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
-          const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-          if (dm < 120 * DPR) { p.x += (p.x - mouse.x) * 0.02; p.y += (p.y - mouse.y) * 0.02; }
-          ctx.fillStyle = color(0.8);
-          ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 * DPR, 0, Math.PI * 2); ctx.fill();
-        }
-        for (let i = 0; i < pts.length; i++) {
-          for (let j = i + 1; j < pts.length; j++) {
-            const a = pts[i], b = pts[j];
-            const d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d < link) {
-              ctx.strokeStyle = color(0.35 * (1 - d / link));
-              ctx.lineWidth = DPR;
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            }
-          }
-        }
-        if (!reduceMotion) requestAnimationFrame(draw);
-      }
-      draw();
-    })();
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>

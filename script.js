@@ -1,28 +1,23 @@
-// Portfolio interactions — linked from index.html
+// ==========================================================
+// Nick Pierce — portfolio interactions
+// ==========================================================
 
-/* ===== EDIT ME: phrases for the typing effect ===== */
+/* ===== EDIT ME ===== */
 const PHRASES = [
-  "I build fast, accessible web apps.",
-  "I turn ideas into working products.",
-  "I love clean code and good design.",
+  "studying cybersecurity @ Penn State",
+  "IT support @ Jamestown Area FCU",
+  "TestOut Security Pro + Network Pro",
+  "scanning, patching, documenting",
 ];
+const EMAIL = "Pierce.nick24@gmail.com";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ----- Theme toggle (remembers choice) ----- */
-const root = document.documentElement;
-const themeBtn = $("#themeToggle");
-function setTheme(t) {
-  root.dataset.theme = t;
-  themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
-  try { localStorage.setItem("theme", t); } catch (e) {}
-}
-let saved = null;
-try { saved = localStorage.getItem("theme"); } catch (e) {}
-setTheme(saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
-themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+/* ----- Email (set once here, used everywhere) ----- */
+$("#email").textContent = EMAIL;
+$("#mailLink").href = "mailto:" + EMAIL;
 
 /* ----- Mobile menu ----- */
 const navLinks = $("#navLinks");
@@ -34,15 +29,14 @@ $$(".nav-links a").forEach((a) => a.addEventListener("click", () => navLinks.cla
   const el = $("#typed");
   if (reduceMotion) { el.textContent = PHRASES[0]; return; }
   let p = 0, i = 0, deleting = false;
-  function tick() {
+  (function tick() {
     const word = PHRASES[p];
     el.textContent = word.slice(0, i);
-    if (!deleting && i < word.length) { i++; setTimeout(tick, 55); }
-    else if (!deleting) { deleting = true; setTimeout(tick, 1600); }
-    else if (i > 0) { i--; setTimeout(tick, 28); }
-    else { deleting = false; p = (p + 1) % PHRASES.length; setTimeout(tick, 300); }
-  }
-  tick();
+    if (!deleting && i < word.length) { i++; setTimeout(tick, 50 + Math.random() * 40); }
+    else if (!deleting) { deleting = true; setTimeout(tick, 1700); }
+    else if (i > 0) { i--; setTimeout(tick, 25); }
+    else { deleting = false; p = (p + 1) % PHRASES.length; setTimeout(tick, 350); }
+  })();
 })();
 
 /* ----- Scroll reveal ----- */
@@ -53,8 +47,7 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 $$(".reveal").forEach((el) => io.observe(el));
 
-/* ----- Active nav link on scroll ----- */
-const sections = $$("main section[id]");
+/* ----- Highlight the nav link for the section on screen ----- */
 const navIO = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
     if (e.isIntersecting) {
@@ -62,7 +55,7 @@ const navIO = new IntersectionObserver((entries) => {
     }
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-sections.forEach((s) => navIO.observe(s));
+$$("main section[id]").forEach((s) => navIO.observe(s));
 
 /* ----- Project filters ----- */
 $("#filters").addEventListener("click", (e) => {
@@ -71,91 +64,200 @@ $("#filters").addEventListener("click", (e) => {
   $$(".filter").forEach((b) => b.classList.toggle("active", b === btn));
   const f = btn.dataset.filter;
   $$("#projectGrid .card").forEach((card) => {
-    const show = f === "all" || card.dataset.category.split(" ").includes(f);
-    card.classList.toggle("hidden", !show);
+    card.classList.toggle("hidden", !(f === "all" || card.dataset.category.split(" ").includes(f)));
   });
 });
 
-/* ----- 3D tilt on project cards ----- */
-if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-  $$(".card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
-    });
-    card.addEventListener("mouseleave", () => (card.style.transform = ""));
+/* ----- Card spotlight follows the mouse ----- */
+$$(".card").forEach((card) => {
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    card.style.setProperty("--my", `${e.clientY - r.top}px`);
   });
+});
+
+/* ----- Portrait leans toward the mouse ----- */
+const portrait = $("#portrait");
+if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
+  window.addEventListener("pointermove", (e) => {
+    const x = e.clientX / innerWidth - 0.5;
+    const y = e.clientY / innerHeight - 0.5;
+    portrait.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+  }, { passive: true });
 }
 
-/* ----- Copy email ----- */
+/* ----- Copy email + toast ----- */
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 $("#copyEmail").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("#email").textContent); toast("Email copied!"); }
+  try { await navigator.clipboard.writeText(EMAIL); toast("⚡ Email copied"); }
   catch { toast("Couldn't copy. Select it manually."); }
 });
 
 /* ----- Back to top ----- */
 const toTop = $("#toTop");
-window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 600), { passive: true });
-toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
+window.addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > 600), { passive: true });
+toTop.addEventListener("click", () => scrollTo({ top: 0 }));
 
-/* ----- Footer year ----- */
 $("#year").textContent = new Date().getFullYear();
 
-/* ----- Animated particle background ----- */
-(function particles() {
-  const c = $("#bg"), ctx = c.getContext("2d");
-  let w, h, pts = [], mouse = { x: -9999, y: -9999 };
+/* ==========================================================
+   STORM SKY: stars, diagonal light streaks, and lightning
+   ========================================================== */
+const storm = (function () {
+  const c = $("#storm");
+  const ctx = c.getContext("2d");
+  const flash = $("#flash");
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let w, h, stars = [], streaks = [], bolts = [];
+
+  // Streaks fall down and to the left, like the ones in the photo
+  const DIR = { x: -0.55, y: 1 };
+  const len = Math.hypot(DIR.x, DIR.y); DIR.x /= len; DIR.y /= len;
+
+  function newStreak(anywhere) {
+    return {
+      x: Math.random() * (w + h * 0.6),
+      y: anywhere ? Math.random() * h : -Math.random() * h * 0.3,
+      len: (40 + Math.random() * 160) * DPR,
+      speed: (2 + Math.random() * 6) * DPR,
+      width: (0.6 + Math.random() * 1.6) * DPR,
+      hue: Math.random() < 0.8 ? 200 + Math.random() * 20 : 270 + Math.random() * 30,
+    };
+  }
 
   function resize() {
     w = c.width = innerWidth * DPR;
     h = c.height = innerHeight * DPR;
-    const count = Math.min(90, Math.floor((innerWidth * innerHeight) / 16000));
-    pts = Array.from({ length: count }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.3 * DPR, vy: (Math.random() - 0.5) * 0.3 * DPR,
+    const area = innerWidth * innerHeight;
+    stars = Array.from({ length: Math.floor(area / 5000) }, () => ({
+      x: Math.random() * w, y: Math.random() * h * 0.85,
+      r: Math.random() * 1.2 * DPR, a: Math.random(), s: 0.005 + Math.random() * 0.02,
     }));
-  }
-  addEventListener("resize", resize);
-  addEventListener("mousemove", (e) => { mouse.x = e.clientX * DPR; mouse.y = e.clientY * DPR; });
-  resize();
-
-  function color(alpha) {
-    return getComputedStyle(root).getPropertyValue("--accent").trim() + Math.round(alpha * 255).toString(16).padStart(2, "0");
+    streaks = Array.from({ length: Math.min(70, Math.floor(area / 22000)) }, () => newStreak(true));
   }
 
-  function draw() {
+  // Jagged line between two points (midpoint displacement)
+  function jag(x1, y1, x2, y2, disp, out) {
+    if (disp < 3 * DPR) { out.push([x1, y1, x2, y2]); return out; }
+    const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
+    const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp * 0.35;
+    jag(x1, y1, mx, my, disp / 2, out);
+    jag(mx, my, x2, y2, disp / 2, out);
+    return out;
+  }
+
+  function strike(tx, ty) {
+    if (reduceMotion) return;
+    tx = tx ?? Math.random() * innerWidth;
+    ty = ty ?? innerHeight * (0.35 + Math.random() * 0.4);
+    const x2 = tx * DPR, y2 = ty * DPR;
+    const x1 = x2 + (Math.random() - 0.5) * 300 * DPR, y1 = -10;
+    const main = jag(x1, y1, x2, y2, 180 * DPR, []);
+    const branches = [];
+    for (let i = 0; i < 3; i++) {
+      const seg = main[Math.floor(Math.random() * main.length * 0.8)];
+      const bx = seg[2], by = seg[3];
+      branches.push(jag(bx, by, bx + (Math.random() - 0.5) * 260 * DPR, by + (60 + Math.random() * 160) * DPR, 70 * DPR, []));
+    }
+    bolts.push({ main, branches, life: 1 });
+
+    flash.style.setProperty("--fx", (tx / innerWidth) * 100 + "%");
+    flash.style.setProperty("--fy", "0%");
+    flash.classList.add("on");
+    requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove("on")));
+  }
+
+  function drawPath(segs, width, alpha) {
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of segs) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+    ctx.lineWidth = width;
+    ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+    ctx.stroke();
+  }
+
+  function frame() {
     ctx.clearRect(0, 0, w, h);
-    const link = 130 * DPR;
-    for (const p of pts) {
-      if (!reduceMotion) { p.x += p.vx; p.y += p.vy; }
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
-      const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-      if (dm < 120 * DPR) { p.x += (p.x - mouse.x) * 0.02; p.y += (p.y - mouse.y) * 0.02; }
-      ctx.fillStyle = color(0.8);
-      ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 * DPR, 0, Math.PI * 2); ctx.fill();
+
+    // Stars
+    for (const s of stars) {
+      if (!reduceMotion) { s.a += s.s; if (s.a > 1 || s.a < 0.1) s.s *= -1; }
+      ctx.fillStyle = `rgba(191, 219, 254, ${s.a * 0.8})`;
+      ctx.fillRect(s.x, s.y, s.r, s.r);
     }
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < link) {
-          ctx.strokeStyle = color(0.35 * (1 - d / link));
-          ctx.lineWidth = DPR;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
+
+    // Streaks
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (let i = 0; i < streaks.length; i++) {
+      const s = streaks[i];
+      if (!reduceMotion) { s.x += DIR.x * s.speed; s.y += DIR.y * s.speed; }
+      const tx = s.x - DIR.x * s.len, ty = s.y - DIR.y * s.len;
+      const g = ctx.createLinearGradient(tx, ty, s.x, s.y);
+      g.addColorStop(0, `hsla(${s.hue}, 95%, 65%, 0)`);
+      g.addColorStop(1, `hsla(${s.hue}, 95%, 75%, 0.75)`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = s.width;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
+      if (s.y - s.len > h || s.x + s.len < 0) streaks[i] = newStreak(false);
     }
-    if (!reduceMotion) requestAnimationFrame(draw);
+
+    // Lightning
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      const flick = b.life > 0.6 ? (Math.random() < 0.3 ? 0.4 : 1) : 1;
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 25 * DPR;
+      drawPath(b.main, 2.6 * DPR, b.life * flick);
+      b.branches.forEach((br) => drawPath(br, 1.2 * DPR, b.life * 0.7 * flick));
+      ctx.shadowBlur = 0;
+      b.life -= 0.035;
+      if (b.life <= 0) bolts.splice(i, 1);
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    if (!reduceMotion) requestAnimationFrame(frame);
   }
-  draw();
+
+  addEventListener("resize", () => { resize(); if (reduceMotion) frame(); });
+  resize();
+  frame();
+
+  // An occasional strike on its own
+  if (!reduceMotion) {
+    (function ambient() {
+      setTimeout(() => { if (!document.hidden) strike(); ambient(); }, 9000 + Math.random() * 9000);
+    })();
+  }
+
+  return { strike };
 })();
+
+/* ----- Click the sky (anywhere that isn't a link, button or card) ----- */
+document.addEventListener("click", (e) => {
+  if (e.target.closest("a, button, .card, input, code, .skill-group, .contact-box, header")) return;
+  storm.strike(e.clientX, e.clientY);
+});
+
+/* ----- ⚡ button ----- */
+$("#strikeBtn").addEventListener("click", () => {
+  storm.strike();
+  if (reduceMotion) toast("Lightning is off because reduce motion is on");
+});
+
+/* ----- Easter egg: type "storm" ----- */
+let typedKeys = "";
+document.addEventListener("keydown", (e) => {
+  if (e.key.length !== 1) return;
+  typedKeys = (typedKeys + e.key.toLowerCase()).slice(-5);
+  if (typedKeys === "storm") {
+    toast("⛈️ Storm mode");
+    [0, 250, 600, 900, 1300].forEach((t) => setTimeout(() => storm.strike(), t));
+  }
+});
