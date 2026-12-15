@@ -108,27 +108,40 @@ toTop.addEventListener("click", () => scrollTo({ top: 0 }));
 $("#year").textContent = new Date().getFullYear();
 
 /* ==========================================================
-   STORM SKY: stars, diagonal light streaks, and lightning
+   STORM SKY: a charged network that reacts to you, plus lightning
+   - Points drift slowly and link up like a network
+   - Your cursor is "charged": nearby points swirl toward it and
+     crackling arcs jump from the cursor to the closest ones
+   - Clicking (or tapping) the sky calls down lightning, which sends
+     out a shockwave that scatters the points
    ========================================================== */
 const storm = (function () {
   const c = $("#storm");
   const ctx = c.getContext("2d");
   const flash = $("#flash");
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  let w, h, stars = [], streaks = [], bolts = [];
+  let w, h, stars = [], nodes = [], bolts = [], waves = [];
+  let frameNo = 0;
 
-  // Streaks fall down and to the left, like the ones in the photo
-  const DIR = { x: -0.55, y: 1 };
-  const len = Math.hypot(DIR.x, DIR.y); DIR.x /= len; DIR.y /= len;
+  // ---- Tweak these to change the feel ----
+  const LINK_DIST = 120;    // how close two points must be to link up
+  const PULL_RADIUS = 230;  // how far the cursor's pull reaches
+  const ARC_RADIUS = 150;   // how close a point must be for an arc to jump to it
+  const MAX_ARCS = 3;       // arcs from the cursor at once
 
-  function newStreak(anywhere) {
+  const pointer = { x: -9999, y: -9999, active: false };
+  const arcPaths = new Map(); // node -> its current jagged arc
+
+  function makeNode() {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (0.08 + Math.random() * 0.25) * DPR;
     return {
-      x: Math.random() * (w + h * 0.6),
-      y: anywhere ? Math.random() * h : -Math.random() * h * 0.3,
-      len: (40 + Math.random() * 160) * DPR,
-      speed: (2 + Math.random() * 6) * DPR,
-      width: (0.6 + Math.random() * 1.6) * DPR,
-      hue: Math.random() < 0.8 ? 200 + Math.random() * 20 : 270 + Math.random() * 30,
+      x: Math.random() * w, y: Math.random() * h,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      bx: Math.cos(angle) * speed, by: Math.sin(angle) * speed, // resting drift
+      r: (1 + Math.random() * 1.6) * DPR,
+      hue: Math.random() < 0.75 ? 195 + Math.random() * 20 : 262 + Math.random() * 28,
+      glow: 0,
     };
   }
 
@@ -136,18 +149,30 @@ const storm = (function () {
     w = c.width = innerWidth * DPR;
     h = c.height = innerHeight * DPR;
     const area = innerWidth * innerHeight;
-    stars = Array.from({ length: Math.floor(area / 5000) }, () => ({
-      x: Math.random() * w, y: Math.random() * h * 0.85,
-      r: Math.random() * 1.2 * DPR, a: Math.random(), s: 0.005 + Math.random() * 0.02,
+    stars = Array.from({ length: Math.floor(area / 9000) }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.1 * DPR, a: Math.random(), s: 0.004 + Math.random() * 0.012,
     }));
-    streaks = Array.from({ length: Math.min(70, Math.floor(area / 22000)) }, () => newStreak(true));
+    nodes = Array.from({ length: Math.min(120, Math.floor(area / 11500)) }, makeNode);
   }
+
+  // ---- Pointer tracking (mouse and touch) ----
+  addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX * DPR; pointer.y = e.clientY * DPR;
+    if (e.pointerType === "mouse") pointer.active = true;
+  }, { passive: true });
+  addEventListener("pointerdown", (e) => {
+    pointer.x = e.clientX * DPR; pointer.y = e.clientY * DPR; pointer.active = true;
+  }, { passive: true });
+  addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pointer.active = false; });
+  document.documentElement.addEventListener("mouseleave", () => { pointer.active = false; });
+  addEventListener("blur", () => { pointer.active = false; });
 
   // Jagged line between two points (midpoint displacement)
   function jag(x1, y1, x2, y2, disp, out) {
     if (disp < 3 * DPR) { out.push([x1, y1, x2, y2]); return out; }
     const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
-    const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp * 0.35;
+    const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp;
     jag(x1, y1, mx, my, disp / 2, out);
     jag(mx, my, x2, y2, disp / 2, out);
     return out;
@@ -167,6 +192,7 @@ const storm = (function () {
       branches.push(jag(bx, by, bx + (Math.random() - 0.5) * 260 * DPR, by + (60 + Math.random() * 160) * DPR, 70 * DPR, []));
     }
     bolts.push({ main, branches, life: 1 });
+    waves.push({ x: x2, y: y2, r: 0, life: 1 });
 
     flash.style.setProperty("--fx", (tx / innerWidth) * 100 + "%");
     flash.style.setProperty("--fy", "0%");
@@ -174,38 +200,136 @@ const storm = (function () {
     requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove("on")));
   }
 
-  function drawPath(segs, width, alpha) {
+  function strokeSegs(segs, width, color) {
     ctx.beginPath();
     for (const [x1, y1, x2, y2] of segs) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
     ctx.lineWidth = width;
-    ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+    ctx.strokeStyle = color;
     ctx.stroke();
   }
 
+  function update() {
+    const pull = PULL_RADIUS * DPR, core = 45 * DPR;
+    for (const n of nodes) {
+      // Cursor pull with a swirl, so points orbit instead of piling up
+      if (pointer.active) {
+        const dx = pointer.x - n.x, dy = pointer.y - n.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < pull) {
+          const f = (1 - d / pull);
+          const inward = d < core ? -0.25 : 0.05; // push out of the very center
+          n.vx += (dx / d) * f * inward * DPR + (-dy / d) * f * 0.06 * DPR;
+          n.vy += (dy / d) * f * inward * DPR + (dx / d) * f * 0.06 * DPR;
+        }
+      }
+      // Shockwaves from lightning push points outward
+      for (const wv of waves) {
+        const dx = n.x - wv.x, dy = n.y - wv.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (Math.abs(d - wv.r) < 30 * DPR) {
+          n.vx += (dx / d) * 2.2 * wv.life * DPR;
+          n.vy += (dy / d) * 2.2 * wv.life * DPR;
+          n.glow = Math.max(n.glow, wv.life);
+        }
+      }
+      // Ease back toward the gentle resting drift
+      n.vx += (n.bx - n.vx) * 0.02;
+      n.vy += (n.by - n.vy) * 0.02;
+      n.x += n.vx; n.y += n.vy;
+      // Wrap around the edges
+      if (n.x < -20) n.x = w + 20; else if (n.x > w + 20) n.x = -20;
+      if (n.y < -20) n.y = h + 20; else if (n.y > h + 20) n.y = -20;
+      n.glow *= 0.94;
+    }
+    for (let i = waves.length - 1; i >= 0; i--) {
+      waves[i].r += 11 * DPR;
+      waves[i].life -= 0.025;
+      if (waves[i].life <= 0) waves.splice(i, 1);
+    }
+  }
+
   function frame() {
+    frameNo++;
+    if (!reduceMotion) update();
     ctx.clearRect(0, 0, w, h);
 
     // Stars
     for (const s of stars) {
       if (!reduceMotion) { s.a += s.s; if (s.a > 1 || s.a < 0.1) s.s *= -1; }
-      ctx.fillStyle = `rgba(191, 219, 254, ${s.a * 0.8})`;
+      ctx.fillStyle = `rgba(191, 219, 254, ${s.a * 0.6})`;
       ctx.fillRect(s.x, s.y, s.r, s.r);
     }
 
-    // Streaks
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
-    for (let i = 0; i < streaks.length; i++) {
-      const s = streaks[i];
-      if (!reduceMotion) { s.x += DIR.x * s.speed; s.y += DIR.y * s.speed; }
-      const tx = s.x - DIR.x * s.len, ty = s.y - DIR.y * s.len;
-      const g = ctx.createLinearGradient(tx, ty, s.x, s.y);
-      g.addColorStop(0, `hsla(${s.hue}, 95%, 65%, 0)`);
-      g.addColorStop(1, `hsla(${s.hue}, 95%, 75%, 0.75)`);
-      ctx.strokeStyle = g;
-      ctx.lineWidth = s.width;
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
-      if (s.y - s.len > h || s.x + s.len < 0) streaks[i] = newStreak(false);
+
+    // Network links
+    const link = LINK_DIST * DPR;
+    ctx.lineWidth = 1 * DPR;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.abs(dx) > link || Math.abs(dy) > link) continue;
+        const d = Math.hypot(dx, dy);
+        if (d < link) {
+          const boost = Math.max(a.glow, b.glow);
+          ctx.strokeStyle = `rgba(96, 165, 250, ${(1 - d / link) * (0.22 + boost * 0.5)})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+
+    // Arcs from the cursor to the nearest points
+    if (pointer.active && !reduceMotion) {
+      const reach = ARC_RADIUS * DPR;
+      const near = [];
+      for (const n of nodes) {
+        const d = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+        if (d < reach) near.push([d, n]);
+      }
+      near.sort((p, q) => p[0] - q[0]);
+      const chosen = near.slice(0, MAX_ARCS);
+      for (const key of arcPaths.keys()) if (!chosen.some(([, n]) => n === key)) arcPaths.delete(key);
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 14 * DPR;
+      for (const [d, n] of chosen) {
+        // New crackle shape every few frames
+        if (!arcPaths.has(n) || frameNo % 3 === 0) {
+          arcPaths.set(n, jag(pointer.x, pointer.y, n.x, n.y, Math.max(12 * DPR, d * 0.35), []));
+        }
+        const alpha = (1 - d / reach) * (Math.random() < 0.15 ? 0.35 : 0.9);
+        strokeSegs(arcPaths.get(n), 1.3 * DPR, `rgba(207, 238, 255, ${alpha})`);
+        n.glow = Math.max(n.glow, 0.9);
+      }
+      ctx.shadowBlur = 0;
+      // Small charged glow at the cursor
+      const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 26 * DPR);
+      g.addColorStop(0, "rgba(186, 230, 253, 0.35)");
+      g.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26 * DPR, 0, Math.PI * 2); ctx.fill();
+    } else {
+      arcPaths.clear();
+    }
+
+    // Points
+    for (const n of nodes) {
+      const r = n.r * (1 + n.glow * 1.2);
+      ctx.fillStyle = `hsla(${n.hue}, 95%, ${70 + n.glow * 25}%, ${0.55 + n.glow * 0.45})`;
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+      if (n.glow > 0.05) {
+        ctx.fillStyle = `hsla(${n.hue}, 95%, 70%, ${n.glow * 0.25})`;
+        ctx.beginPath(); ctx.arc(n.x, n.y, r * 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Shockwave rings
+    for (const wv of waves) {
+      ctx.strokeStyle = `rgba(125, 211, 252, ${wv.life * 0.35})`;
+      ctx.lineWidth = 2 * DPR;
+      ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Lightning
@@ -214,8 +338,8 @@ const storm = (function () {
       const flick = b.life > 0.6 ? (Math.random() < 0.3 ? 0.4 : 1) : 1;
       ctx.shadowColor = "#38bdf8";
       ctx.shadowBlur = 25 * DPR;
-      drawPath(b.main, 2.6 * DPR, b.life * flick);
-      b.branches.forEach((br) => drawPath(br, 1.2 * DPR, b.life * 0.7 * flick));
+      strokeSegs(b.main, 2.6 * DPR, `rgba(224, 242, 254, ${b.life * flick})`);
+      b.branches.forEach((br) => strokeSegs(br, 1.2 * DPR, `rgba(224, 242, 254, ${b.life * 0.7 * flick})`));
       ctx.shadowBlur = 0;
       b.life -= 0.035;
       if (b.life <= 0) bolts.splice(i, 1);
